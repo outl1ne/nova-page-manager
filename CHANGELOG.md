@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The parent page select is now searchable by the page's name and slug in every language, and shows the template and path of each page. It uses `outl1ne/nova-multiselect-field`, which is a new dependency.
+- Pages have a subtitle (template and path), which also shows up in Nova's global search.
+
+### Fixed
+
+- A page can no longer be placed under its own grandchildren or deeper descendants, which created an endless loop.
+
 ## [6.1.1] - 29-12-2026
 
 ### Security

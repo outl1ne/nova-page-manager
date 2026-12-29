@@ -25,6 +25,7 @@
         "laravel/nova": "^5.0",
         "outl1ne/nova-translatable": "^3.0",
         "outl1ne/nova-translations-loader": "^5.0",
+        "outl1ne/nova-multiselect-field": "^5.2",
         "outl1ne/nova-multiselect-filter": "^5.0.1"
     },
     "autoload": {
