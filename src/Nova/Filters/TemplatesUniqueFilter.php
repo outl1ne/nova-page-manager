@@ -2,12 +2,13 @@
 
 namespace Outl1ne\PageManager\Nova\Filters;
 
+use Illuminate\Support\Arr;
 use Laravel\Nova\Http\Requests\NovaRequest as Request;
 use Illuminate\Contracts\Database\Eloquent\Builder;
-use Laravel\Nova\Filters\Filter;
 use Outl1ne\PageManager\NPM;
+use Outl1ne\NovaMultiselectFilter\MultiselectFilter;
 
-class TemplatesUniqueFilter extends Filter
+class TemplatesUniqueFilter extends MultiselectFilter
 {
     public $name = 'Unique';
 
@@ -16,10 +17,12 @@ class TemplatesUniqueFilter extends Filter
     public function __construct(string $type = 'pages')
     {
         $this->type = $type;
+        $this->singleSelect();
     }
 
     public function apply(Request $request, Builder $query, mixed $value) : Builder
     {
+        $value = Arr::first(Arr::wrap($value)); // Is sent as an array even with singleSelect()
         if (empty($value)) return $query;
 
         $uniqueTemplates = $this->getUniqueTemplates();
@@ -31,8 +34,8 @@ class TemplatesUniqueFilter extends Filter
     public function options(Request $request)
     {
         return [
-            'Unique templates only' => 'unique',
-            'Non-unique templates only' => 'non-unique',
+            'unique' => 'Unique templates only',
+            'non-unique' => 'Non-unique templates only',
         ];
     }
 

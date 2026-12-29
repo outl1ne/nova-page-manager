@@ -3,12 +3,14 @@
 namespace Outl1ne\PageManager\Nova\Resources;
 
 use Laravel\Nova\Panel;
+use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Outl1ne\PageManager\NPM;
 use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\Select;
 use Outl1ne\PageManager\Template;
+use Outl1ne\MultiselectField\Multiselect;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Http\Requests\ResourceIndexRequest;
 use Outl1ne\PageManager\Nova\Fields\PageLinkField;
 use Outl1ne\PageManager\Nova\Fields\PrefixSlugField;
 use Outl1ne\PageManager\Nova\Fields\PageManagerField;
@@ -46,6 +48,14 @@ class Page extends TemplateResource
     public function title()
     {
         return "{$this->name} ({$this->slug})";
+    }
+
+    public function subtitle()
+    {
+        return implode(' · ', array_filter([
+            $this->template?->name(request()),
+            Arr::first($this->path),
+        ]));
     }
 
     public static function label()
@@ -93,18 +103,20 @@ class Page extends TemplateResource
                 ->showOnPreview(),
 
             // Template selector
-            Select::make(__('novaPageManager.templateField'), 'template')
-                ->options(fn () => $this->getTemplateOptions(Template::TYPE_PAGE))
+            Multiselect::make(__('novaPageManager.templateField'), 'template')
+                ->options($this->getTemplateOptions(Template::TYPE_PAGE))
+                ->singleSelect()
+                ->indexCharDisplayLimit(255)
                 ->rules('required')
-                ->displayUsingLabels()
                 ->showOnPreview(),
 
             // Parent selector
-            Select::make('Parent page', 'parent_id')
-                ->options($this->getParentOptions())
+            Multiselect::make('Parent page', 'parent_id')
+                // Not displayed on index, where the options would be built again for each row
+                ->options($request instanceof ResourceIndexRequest ? [] : $this->getParentOptions())
+                ->singleSelect()
                 ->hideFromIndex()
                 ->hideFromDetail()
-                ->displayUsingLabels()
                 ->nullable()
                 ->showOnPreview(),
 
@@ -126,18 +138,33 @@ class Page extends TemplateResource
 
     public function getParentOptions()
     {
-        $page = NPM::getPageModel();
-        if ($this->resource?->id) {
-            $pages = $page::query()
-                ->where('id', '<>', $this->id)
-                ->where(fn ($query) => $query
-                    ->whereNull('parent_id')
-                    ->orWhere('parent_id', '<>', $this->id))
-                ->get();
-        } else {
-            $pages = $page::all();
-        }
-        return $pages->pluck('name', 'id');
+        $pages = NPM::getPageModel()::all()->keyBy('id');
+
+        // Set the parents in advance, so finding the paths wouldn't query them one by one
+        $pages->each(fn ($page) => $page->setRelation('parent', $pages->get($page->parent_id)));
+
+        return $pages
+            ->reject(fn ($page) => $this->isSelfOrDescendant($page))
+            ->map(function ($page) {
+                $resource = new static($page);
+
+                return [
+                    'label' => $resource->title(),
+                    'subtitle' => $resource->subtitle(),
+                    // Allows searching by the name and slug in any language
+                    'searchText' => implode(' ', array_unique(Arr::flatten([$page->getTranslations('name'), $page->getTranslations('slug')]))),
+                ];
+            });
+    }
+
+    /**
+     * Pages can't be placed under themselves or their descendants, since that would create an endless loop.
+     */
+    protected function isSelfOrDescendant($page): bool
+    {
+        if (!$this->resource?->id) return false;
+        while ($page && $page->id !== $this->resource->id) $page = $page->parent;
+        return (bool) $page;
     }
 
     protected function getPathPrefixAndSuffix()
