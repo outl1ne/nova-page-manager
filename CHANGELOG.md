@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The parent page select is now searchable by the page's name and slug in every language, and shows the template and path of each page. It uses `outl1ne/nova-multiselect-field`, which is a new dependency.
+- The template select of pages and regions and the "Unique" filter use the same searchable select.
 - Pages have a subtitle (template and path), which also shows up in Nova's global search.
 
 ### Fixed

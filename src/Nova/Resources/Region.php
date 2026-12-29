@@ -6,8 +6,8 @@ use Laravel\Nova\Panel;
 use Illuminate\Http\Request;
 use Outl1ne\PageManager\NPM;
 use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\Select;
 use Outl1ne\PageManager\Template;
+use Outl1ne\MultiselectField\Multiselect;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Outl1ne\PageManager\Nova\Fields\PageManagerField;
 use Outl1ne\PageManager\Nova\Filters\TemplatesUniqueFilter;
@@ -66,10 +66,11 @@ class Region extends TemplateResource
     {
         return [
             // Template selector
-            Select::make(__('novaPageManager.templateField'), 'template')
-                ->options(fn () => $this->getTemplateOptions(Template::TYPE_REGION))
+            Multiselect::make(__('novaPageManager.templateField'), 'template')
+                ->options($this->getTemplateOptions(Template::TYPE_REGION))
+                ->singleSelect()
+                ->indexCharDisplayLimit(255)
                 ->rules('required', 'max:255')
-                ->displayUsingLabels()
                 ->showOnPreview(),
 
             // Name field

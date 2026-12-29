@@ -7,7 +7,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Outl1ne\PageManager\NPM;
 use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\Select;
 use Outl1ne\PageManager\Template;
 use Outl1ne\MultiselectField\Multiselect;
 use Laravel\Nova\Http\Requests\NovaRequest;
@@ -104,10 +103,11 @@ class Page extends TemplateResource
                 ->showOnPreview(),
 
             // Template selector
-            Select::make(__('novaPageManager.templateField'), 'template')
-                ->options(fn () => $this->getTemplateOptions(Template::TYPE_PAGE))
+            Multiselect::make(__('novaPageManager.templateField'), 'template')
+                ->options($this->getTemplateOptions(Template::TYPE_PAGE))
+                ->singleSelect()
+                ->indexCharDisplayLimit(255)
                 ->rules('required')
-                ->displayUsingLabels()
                 ->showOnPreview(),
 
             // Parent selector
