@@ -1,0 +1,23 @@
+CHANGELOG.md
+  s_80f372d8ec46c4::t_43fe289b5d6686 8-18
+composer.json
+  s_80f372d8ec46c4::t_c7016a41da5df8 28
+src/Nova/Resources/Page.php
+  s_80f372d8ec46c4::t_9a05a91d93a087 6,12,14,54-61,114-117,141-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "07f2787c0ce95adabf27860a1bf7744675a37ec5",
+  "prompts": {},
+  "sessions": {
+    "s_80f372d8ec46c4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a23d48e5-0424-4280-a3bb-6aa6b6783d19",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Tarvo Reinpalu <tarvo@versioon.ee>"
+    }
+  }
+}
