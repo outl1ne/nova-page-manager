@@ -67,7 +67,7 @@ class NPMServiceProvider extends ServiceProvider
     {
         if ($this->app->routesAreCached()) return;
 
-        Route::middleware(['nova', \Outl1ne\PageManager\Http\Middleware\AuthorizeMiddleware::class])
+        Route::middleware(['nova:api', \Outl1ne\PageManager\Http\Middleware\AuthorizeMiddleware::class])
             ->group(__DIR__ . '/../routes/api.php');
     }
 

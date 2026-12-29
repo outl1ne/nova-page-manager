@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.1] - 29-12-2026
+
+### Security
+
+- The page manager endpoints now require a logged-in user with access to Nova. Previously they accepted requests from guests.
+- The endpoints now respect the `canSee` of the registered `PageManager` tool, which was ignored before. They respond with 403 if the tool isn't registered in `NovaServiceProvider`.
+
 ## [5.9.3] - 09-09-2024
 
 ### Added
