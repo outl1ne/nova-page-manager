@@ -2,6 +2,7 @@
 
 namespace Outl1ne\PageManager\Http\Middleware;
 
+use Laravel\Nova\Nova;
 use Outl1ne\PageManager\PageManager;
 
 class AuthorizeMiddleware
@@ -15,6 +16,8 @@ class AuthorizeMiddleware
      */
     public function handle($request, $next)
     {
-        return resolve(PageManager::class)->authorize($request) ? $next($request) : abort(403);
+        $tool = collect(Nova::registeredTools())->first(fn ($tool) => $tool instanceof PageManager);
+
+        return optional($tool)->authorize($request) ? $next($request) : abort(403);
     }
 }
